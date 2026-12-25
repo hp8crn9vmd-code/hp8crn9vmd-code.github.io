@@ -4,13 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="monetag" content="b759b2e8c82573a17388630631d9d264">
-<title>NewEra</title>
+<script src="https://libtl.com/sdk.js" data-zone="12566316" data-sdk="show_12566316"></script>
+<title>NewEra Drive Reserve</title>
+<style>
+body{font:16px system-ui;background:#101820;color:#eef4f7;margin:0;padding:24px}main{max-width:480px;margin:40px auto;padding:24px;border:1px solid #53616b;border-radius:24px;background:#1d2933}button{font:inherit;padding:14px;width:100%;border:0;border-radius:14px;background:#c5e1ef;color:#10212c;margin:8px 0}button:disabled{opacity:.5}a{color:#c5e1ef}p{line-height:1.5}
+</style>
 </head>
 <body>
 <main>
 <h1>NewEra</h1>
-<p>Android application for car display connectivity.</p>
+<h2>Drive Reserve</h2>
+<p>Rewarded advertising integration preview. Reserve credit is not yet available. Only continue if you want to test ad availability while parked.</p>
+<button id="recharge">Test rewarded ad</button>
+<button id="fallback" hidden>Open alternative rewarded offer</button>
+<p id="status" role="status" aria-live="polite"></p>
 <p><a href="https://github.com/hp8crn9vmd-code/NewEra/releases">NewEra releases</a></p>
 </main>
+<script>
+const primary = document.getElementById('recharge');
+const fallback = document.getElementById('fallback');
+const status = document.getElementById('status');
+let busy = false;
+async function runAd(popup) {
+  if (busy) return;
+  busy = true;
+  primary.disabled = fallback.disabled = true;
+  fallback.hidden = true;
+  status.textContent = 'Loading advertisement…';
+  try {
+    if (typeof window.show_12566316 !== 'function') throw new Error('SDK unavailable');
+    if (popup) await window.show_12566316('pop');
+    else await window.show_12566316();
+    status.textContent = 'Ad session finished. No reserve credit issued: reward verification is not connected.';
+  } catch (error) {
+    status.textContent = 'Advertisement unavailable or interrupted. No credit issued.';
+    if (!popup && typeof window.show_12566316 === 'function') fallback.hidden = false;
+  } finally {
+    busy = false;
+    primary.disabled = fallback.disabled = false;
+  }
+}
+primary.addEventListener('click', () => runAd(false));
+fallback.addEventListener('click', () => runAd(true));
+</script>
 </body>
 </html>
